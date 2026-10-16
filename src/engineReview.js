@@ -31,6 +31,51 @@ export function reviewSeverity(lossCp) {
   return 'Inaccuracy';
 }
 
+// Chess.com-style labels derived from Stockfish centipawn loss. These are a
+// transparent local approximation, not Chess.com's proprietary classification.
+export function classifyMoveQuality(item, missedOpportunity = false) {
+  if (missedOpportunity) return 'Miss';
+  const mover = item?.color;
+  if (item?.beforeScore?.kind === 'mate' && item.beforeScore.mateWinner === mover && item?.afterScore?.mateWinner !== mover) return 'Miss';
+  if (item?.afterScore?.kind === 'mate') return item.afterScore.mateWinner === mover ? 'Best' : 'Blunder';
+  const lossCp = item?.lossCp;
+  if (!Number.isFinite(lossCp)) return 'Not analysed';
+  if (lossCp >= 250) return 'Blunder';
+  if (lossCp >= 100) return 'Mistake';
+  if (lossCp >= 30) return 'Inaccuracy';
+  if (lossCp >= 10) return 'Good';
+  if (lossCp >= 3) return 'Excellent';
+  return 'Best';
+}
+
+export function describeMoveImpact(item) {
+  const before = item?.beforeScore;
+  const after = item?.afterScore;
+  const perspective = item?.color === 'b' ? -1 : 1;
+  if (before?.kind === 'mate' && before.mateWinner === item.color && after?.mateWinner !== item.color) {
+    return 'You had a forced win before this move, but the winning continuation was missed.';
+  }
+  if (before?.kind !== 'cp' || after?.kind !== 'cp') {
+    if (after?.kind === 'mate' && after.mateWinner === item?.color) return 'This move creates a forced win for you.';
+    return 'The engine could not compare both positions clearly. Try a deeper review.';
+  }
+
+  const beforeCp = before.cp * perspective;
+  const afterCp = after.cp * perspective;
+  const loss = Math.max(0, Math.round(beforeCp - afterCp));
+  const beforeLabel = `${beforeCp >= 0 ? '+' : '−'}${Math.abs(beforeCp / 100).toFixed(1)}`;
+  const afterLabel = `${afterCp >= 0 ? '+' : '−'}${Math.abs(afterCp / 100).toFixed(1)}`;
+  const beforeState = beforeCp >= 150 ? 'an advantage' : beforeCp <= -150 ? 'a difficult position' : 'an equal position';
+  const afterState = afterCp >= 150 ? 'an advantage' : afterCp <= -150 ? 'a difficult position' : 'an equal position';
+  if (loss >= 10) {
+    return `Your evaluation shifted from ${beforeLabel} to ${afterLabel}. The move gave back about ${(loss / 100).toFixed(1)} pawns of engine advantage, changing ${beforeState} into ${afterState}.`;
+  }
+  if (afterCp - beforeCp >= 10) {
+    return `Your evaluation improved from ${beforeLabel} to ${afterLabel}, strengthening ${afterState}.`;
+  }
+  return `Your evaluation stayed close to ${beforeLabel} (${afterLabel} after the move), so the position remained ${afterState}.`;
+}
+
 export function bestMoveFromPv(fen, pv = '') {
   const uci = pv.trim().split(/\s+/)[0];
   if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci || '')) return null;

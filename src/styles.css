@@ -208,3 +208,165 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Game import providers */
+.game-account-imports {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.provider-tabs {
+  display: flex;
+  width: fit-content;
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid #d9e1d8;
+  border-radius: 12px;
+  background: #f6f8f4;
+}
+.provider-tabs button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 15px;
+  color: #40545d;
+  background: transparent;
+  font-weight: 700;
+}
+.provider-tabs button.selected {
+  color: #fff;
+  background: #536f5b;
+}
+.lichess-import .chesscom-account > div { gap: 0; }
+.import-error { margin: 8px 0 12px; }
+
+/* Upcoming tournament announcements */
+.tournament-intro,
+.tournament-coming-soon p {
+  color: #53646a;
+  line-height: 1.65;
+}
+.tournament-coming-soon {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #d9e1d8;
+  border-radius: 12px;
+  background: #f7f8f3;
+}
+.tournament-coming-soon strong { color: #213b42; }
+.tournament-coming-soon p { margin: 7px 0 0; }
+
+/* Chess.com-style move feedback */
+.move-quality-card {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0;
+  padding: 15px;
+  border: 1px solid #d5dfd4;
+  border-radius: 12px;
+  background: #f5f8f3;
+}
+.move-quality-card > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.move-quality-card span { color: #61716d; font-size: 12px; font-weight: 700; }
+.move-quality-card strong {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: #173c2a;
+  background: #dcecdf;
+}
+.move-quality-card p { margin: 0; line-height: 1.6; }
+.move-quality-card small { color: #687772; line-height: 1.5; }
+
+/* Account, play, privacy, and appearance settings */
+.settings-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.settings-page-grid .panel { margin: 0; }
+.settings-account-card { grid-row: span 2; }
+.settings-account-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+}
+.settings-account-name > div { display: grid; gap: 3px; }
+.settings-account-name small { color: #687772; }
+.settings-avatar {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  color: #173b2a;
+  background: #e1c273;
+  font-weight: 800;
+}
+.settings-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.settings-detail-grid div { min-width: 0; }
+.settings-detail-grid dt {
+  margin-bottom: 4px;
+  color: #6d7977;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.settings-detail-grid dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #243a41;
+  font-weight: 650;
+}
+.settings-preferences-card .settings-field { margin: 14px 0; }
+.settings-preferences-card .piece-style-preview { margin-top: 14px; }
+.settings-privacy-card { grid-column: 1 / -1; }
+.settings-privacy-list { display: grid; gap: 10px; padding-left: 20px; color: #53646a; line-height: 1.6; }
+
+/* Brighter board squares and clearer piece outlines */
+.chessboard.board-green .square.dark { background: #89a96b; }
+.chessboard.board-sage .square.dark { background: #90aa92; }
+.chessboard.board-blue .square.dark { background: #7fa3bd; }
+.chessboard.board-walnut .square.dark { background: #ad784e; }
+.chessboard.board-green .square.light { background: #f3f3dc; }
+.chessboard.board-sage .square.light { background: #f1eadb; }
+.chessboard.board-blue .square.light { background: #edf4f7; }
+.chessboard.board-walnut .square.light { background: #f5e2c1; }
+.chessboard.pieces-outlined .white-piece,
+.chessboard.pieces-contrast .white-piece {
+  color: #fff;
+  -webkit-text-stroke: .7px #263d4b;
+  text-shadow: 0 1px 2px #172b3a99;
+}
+.chessboard.pieces-outlined .black-piece,
+.chessboard.pieces-contrast .black-piece {
+  color: #172b3a;
+  -webkit-text-stroke: .45px #fff;
+  text-shadow: 0 1px 2px #fff;
+}
+.chessboard.pieces-classic .white-piece { color: #fff; text-shadow: 0 1px 2px #172b3acc; }
+.chessboard.pieces-classic .black-piece { color: #172b3a; text-shadow: 0 1px 2px #fff; }
+
+/* The inline connection prompt already carries the online game status. */
+.play-layout-online .board-top,
+.play-layout-online .result-banner { display: none; }
+
+@media (max-width: 760px) {
+  .settings-page-grid { grid-template-columns: 1fr; }
+  .settings-account-card { grid-row: auto; }
+  .settings-privacy-card { grid-column: auto; }
+}
