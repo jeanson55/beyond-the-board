@@ -9,17 +9,17 @@ import stockfishWasmUrl from 'stockfish/src/stockfish-17.1-lite-single-03e3232.w
 import './styles.css';
 
 function PieceGlyph({ color, type }) {
-  const fill = color === 'w' ? '#fffdf7' : '#111820';
-  const stroke = color === 'w' ? '#172b3a' : '#090e13';
-  const common = { fill, stroke, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' };
-  const details = color === 'w' ? '#d9e0dc' : '#71808a';
+  const fill = color === 'w' ? '#fafafa' : '#505050';
+  const stroke = color === 'w' ? '#343434' : '#222222';
+  const shade = color === 'w' ? '#d6d6d6' : '#383838';
+  const common = { fill, stroke, strokeWidth: 3.3, strokeLinejoin: 'round', strokeLinecap: 'round' };
   const shapes = {
-    p: <><circle cx="50" cy="23" r="13"/><path d="M39 39c1-5 5-8 11-8s10 3 11 8l-3 12c-1 5 1 10 7 16l8 14H27l8-14c6-6 8-11 7-16z"/><path d="M29 83h42l8 9H21z"/></>,
-    r: <><path d="M22 17h13v10h9V17h12v10h9V17h13v20l-8 7v34l9 10v11H21V88l9-10V44l-8-7z"/><path d="M35 51h30M33 79h34" fill="none" stroke={details} strokeWidth="4"/></>,
-    n: <><path d="M22 84c5-11 8-20 10-31 2-12 9-20 19-26l-8-10 5-7 11 10c13-1 23 7 24 20l-2 16 8 28z"/><path d="M31 84h55l5 9H22z"/><circle cx="66" cy="37" r="3" fill={color==='w'?'#172b3a':'#fffdf7'} stroke="none"/></>,
-    b: <><path d="M50 12c10 0 17 9 17 19 0 8-5 14-11 18 1 12 7 22 16 34H28c9-12 15-22 16-34-6-4-11-10-11-18 0-10 7-19 17-19z"/><path d="M39 29l22 16M28 83h44l8 9H20z" fill="none" stroke={details} strokeWidth="4"/></>,
-    q: <><path d="M22 33l13 13 14-23 14 23 15-13-7 42H29z"/><circle cx="22" cy="25" r="6"/><circle cx="49" cy="16" r="6"/><circle cx="78" cy="25" r="6"/><path d="M29 75h42l8 8H21z"/><path d="M22 86h56v7H22z"/></>,
-    k: <><path d="M43 14h14v12h12v11H57v9c13 6 20 17 20 31v7H23v-7c0-14 7-25 20-31v-9H31V26h12z"/><path d="M27 84h46l8 9H19z"/><path d="M38 62h24" fill="none" stroke={details} strokeWidth="4"/></>,
+    p: <><path d="M41 40c-2-4-5-7-5-13a14 14 0 0 1 28 0c0 6-3 9-5 13l6 6-2 6-6 2c2 11 8 17 15 24 5 5 8 10 9 15H19c1-5 4-10 9-15 7-7 13-13 15-24l-6-2-2-6z"/><path d="M59 56c4 15 13 21 16 32H61c3-12-2-22-5-30z" fill={shade} stroke="none"/></>,
+    r: <><path d="M22 17l13 2 3 10h8l1-11h10l2 11h8l3-10 12-2-3 23-8 7 2 29 7 9v9H20v-9l7-9 2-29-8-7z"/><path d="M61 48h9l2 27H60z" fill={shade} stroke="none"/><path d="M29 46h42M26 78h48" fill="none"/></>,
+    n: <><path d="M24 81c3-13 12-23 21-31l-9 4-9 7-10-5 2-12 13-15 7-12 2-9 10 9 8-4 4 8c18 8 23 27 18 46l-2 14z"/><path d="M62 25c16 11 20 29 14 53H62c7-19 8-35 0-53z" fill={shade} stroke="none"/><path d="M25 82q25-5 53 0l4 11H19z"/><circle cx="43" cy="35" r="2.5" fill={stroke} stroke="none"/><path d="M23 49l4 1" fill="none"/></>,
+    b: <><path d="M50 12c-1 8-16 16-19 30-3 12 3 20 13 24l-3 9h18l-3-9c11-5 17-13 13-26-3-11-13-20-19-28z"/><path d="M50 20c-7 11-10 21-9 31 1 6 4 10 8 13" fill="none"/><path d="M58 30c10 13 10 26 0 33 5-13 3-22 0-33z" fill={shade} stroke="none"/><path d="M34 74q16-5 32 0l5 8H29zM30 82q20-5 40 0l9 7q2 4-4 4H25q-6 0-4-4z"/></>,
+    q: <><path d="M21 34l13 13 6-26 10 25 10-25 6 26 14-13-10 39H30z"/><g><circle cx="20" cy="29" r="5"/><circle cx="39" cy="17" r="5"/><circle cx="61" cy="17" r="5"/><circle cx="81" cy="29" r="5"/></g><path d="M31 70q19 6 38 0l3 9q-22 8-44 0zM28 80q22 7 44 0l7 8v5H21v-5z"/></>,
+    k: <><path d="M45 8h10v9h9v9h-9v9H45v-9h-9v-9h9z"/><path d="M49 42c-8-14-26-15-32-3-6 12 2 23 15 34l18 7 18-7c13-11 21-22 15-34-6-12-24-11-32 3z"/><path d="M50 43c-7 5-9 14-6 24l6 10 6-10c3-10 1-19-6-24z" fill={shade}/><path d="M31 72q19-7 38 0l4 9q-23-7-46 0zM28 81q22-7 44 0l6 8v4H22v-4z"/></>,
   };
   return <svg className={`piece-glyph piece-${type}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false"><g {...common}>{shapes[type]||shapes.p}</g></svg>;
 }
