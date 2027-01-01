@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Chess } from 'chess.js';
 import { WebSocket, WebSocketServer } from 'ws';
 import { readStoredGames, writeStoredGames } from './storage.js';
-import { clubDatabaseHealth, handleClubRequest, initializeClubDatabase } from './club.js';
+import { clubDatabaseHealth, handleClubRequest, initializeClubDatabase, readOnlineGames, writeOnlineGames } from './club.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
@@ -21,6 +21,7 @@ const TIME_CONTROLS = {
 const defaultTimeControl = { label:`${Math.round(gameClockMs/60000)} + 0 · Custom`, initialMs:gameClockMs, incrementMs:0 };
 const dataFile = resolve(process.env.GAME_DATA_FILE || resolve(root, 'data', 'games.json'));
 const sessions = new Map();
+let sessionSaveQueue = Promise.resolve();
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.wasm':'application/wasm', '.png':'image/png', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json; charset=utf-8' };
 
 const httpServer = createServer(async (request, response) => {
@@ -157,12 +158,15 @@ function saveSessions() {
     createdAt:session.createdAt,
     updatedAt:session.updatedAt,
   }));
-  try { writeStoredGames(dataFile, games); }
-  catch (error) { console.error(`Could not save online games: ${error.message}`); }
+  sessionSaveQueue = sessionSaveQueue.catch(() => {}).then(() => process.env.DATABASE_URL
+    ? writeOnlineGames(games)
+    : writeStoredGames(dataFile, games));
+  sessionSaveQueue.catch(error => console.error(`Could not save online games: ${error.message}`));
+  return sessionSaveQueue;
 }
 
-function restoreSessions() {
-  const records = readStoredGames(dataFile);
+async function restoreSessions() {
+  const records = process.env.DATABASE_URL ? await readOnlineGames() : readStoredGames(dataFile);
   for (const record of records) {
     if (!record || !/^[A-F0-9]{8}$/.test(record.code || '') || !record.playerIds || !record.clocks) continue;
     let game;
@@ -358,11 +362,19 @@ setInterval(() => {
     }
     if (session.status !== 'finished' && connectedPlayers(session) === 0 && now - session.createdAt > 30*24*60*60*1000) sessions.delete(code);
   }
-  saveSessions();
+  if (now - lastPeriodicSaveAt >= 10_000) {
+    lastPeriodicSaveAt = now;
+    saveSessions();
+  }
 }, 1000).unref();
 
-initializeClubDatabase().then(()=>{
+let lastPeriodicSaveAt = Date.now();
+
+initializeClubDatabase().then(async()=>{
+  await restoreSessions();
   console.log(process.env.DATABASE_URL?'Club database ready.':'Club database not configured; club accounts are disabled.');
-}).catch(error=>console.error(`Club database unavailable: ${error.message}`)).finally(()=>{
   httpServer.listen(port,'0.0.0.0',()=>console.log(`Beyond the Board game server listening on ${httpServer.address().port}`));
+}).catch(error=>{
+  console.error(`Club database unavailable: ${error.message}`);
+  process.exitCode = 1;
 });

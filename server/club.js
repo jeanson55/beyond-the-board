@@ -57,6 +57,9 @@ export async function initializeClubDatabase() {
       title TEXT NOT NULL, url TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS online_games (
+      code TEXT PRIMARY KEY, record JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
     CREATE TABLE IF NOT EXISTS club_tournaments (
       id UUID PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
       starts_at TIMESTAMPTZ NOT NULL, capacity INTEGER, status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed')),
@@ -85,6 +88,30 @@ export async function initializeClubDatabase() {
     WHERE max_uses>1 AND claimed_at IS NULL AND expires_at>now()
       AND expires_at<created_at+interval '100 days'`);
   databaseReady = true;
+}
+
+export async function readOnlineGames() {
+  if (!pool) return null;
+  const { rows } = await pool.query('SELECT record FROM online_games ORDER BY updated_at');
+  return rows.map(row => row.record);
+}
+
+export async function writeOnlineGames(games) {
+  if (!pool) return;
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM online_games');
+    for (const game of games) {
+      await client.query('INSERT INTO online_games(code,record,updated_at) VALUES($1,$2::jsonb,now()) ON CONFLICT(code) DO UPDATE SET record=EXCLUDED.record,updated_at=EXCLUDED.updated_at', [game.code, JSON.stringify(game)]);
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 function readCookie(request,name) {
