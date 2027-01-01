@@ -382,3 +382,10 @@
 .pieces-outlined .piece-glyph { filter: drop-shadow(0 1px 1px #0006); }
 .pieces-contrast .piece-glyph { filter: drop-shadow(0 1px 1px #0009) drop-shadow(0 0 1px #fff); }
 .piece-style-preview > span { display: flex; align-items: center; gap: 3px; }
+.piece .piece-glyph, .material-piece .piece-glyph, .focus-material .piece-glyph {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+}
+.piece-style-preview .piece-glyph { width: 1.5em; height: 1.5em; }
